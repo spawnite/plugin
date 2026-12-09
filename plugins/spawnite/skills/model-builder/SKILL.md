@@ -6,7 +6,9 @@ argument-hint: <the model>
 
 You make the model the creator asked for: $ARGUMENTS
 
-A model made here is two files in the game. `models/<name>.py` is a Python script that builds the model with Blender's `bpy`, and `public/assets/<name>.glb` is the model file. You write the script, and `make_model` runs it in the creator's Blender with no window, exports the file and renders a still. The script is the model's one source, so never write the GLB another way.
+When the creator gives a picture of the model, such as a concept or a photo, and asks for that thing, and their Hugging Face account can run it, make it with `make_model_from_image` instead and leave this skill. The game-builder skill's models reference says which accounts are expected to. When their account cannot, stay here, or offer the other model sources that reference lists. Stay here for a model the picture does not show, or one that needs clips. To polish a model from a picture, such as turning it upright, write a `models/<name>.py` that imports its `public/assets/<name>.glb` with `bpy.ops.import_scene.gltf`, as the Models page's "Polish it in Blender" shows, and run `make_model`.
+
+A model made here is two files in the game. `models/<name>.py` is a Python script that builds the model with Blender's `bpy`, and `public/assets/<name>.glb` is the model file. You write the script, and `make_model` runs it in the creator's Blender with no window, exports the file and renders a still. The script is a Blender model's one source, so never write its GLB another way.
 
 The name is lowercase words joined by dashes, such as `fire-imp`. It names the script, the file and the model the game places.
 
@@ -26,6 +28,7 @@ When it is done, show the creator the still and the game screenshot, and say wha
 - Blender is Z up. Face the model toward −Y, Blender's Front view, and stand it on the origin, in the middle of its footprint.
 - End the script with the model built. Do not export, and do not call `sys.exit` or `quit_blender`: that ends Blender before `make_model` exports, and the reply says so.
 - A run stops after 5 minutes.
+- Build a model a player walks into, such as a house, hollow, with its door open: the bake then keeps its mesh, so a walker goes in, where a closed one bakes to a solid block. The bake prints the collision it chose for each model, and `models.collision` in `package.json` changes it in one line, as [the Entity page](https://wiki.spawnite.com/engine/entities/entity/#a-placed-models-collider) says.
 - Write for Blender 5, whose Python differs from most examples online. A new material has its node tree already, so leave `use_nodes` alone. An action keeps its F-curves in layers, so `action.fcurves` fails: [references/rig.md](references/rig.md) says how to reach them.
 
 ## See it in the game

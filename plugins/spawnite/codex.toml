@@ -3,7 +3,10 @@
 # .codex/config.toml instead.
 [mcp_servers.spawnite]
 command = "npx"
-args = ["-y", "@spawnite/mcp@0.1.0-beta.24"]
+args = ["-y", "@spawnite/mcp@0.1.0-beta.85"]
 # Codex stops a call after 60 s by default, and a model or a profile runs
 # longer; a sweep past this goes through wait: false and read_run.
 tool_timeout_sec = 600
+# Codex hands the server only the variables named here: text to motion
+# reads the creator's own Meshy key.
+env_vars = ["MESHY_API_KEY"]
