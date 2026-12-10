@@ -1,7 +1,7 @@
 {
     "name": "spawnite",
     "displayName": "Spawnite Studio",
-    "version": "0.1.0-beta.85",
+    "version": "0.1.0-beta.89",
     "description": "Build a game on the platform: create it from a template and scaffold behaviours, entities, scenes and panels, playtest it and read the wiki through the Spawnite MCP server, build it step by step with the game-builder skill, make its models in Blender with the model-builder skill, and turn a picture into a sprite sheet with the sprite-builder skill.",
     "author": {
         "name": "Spawnite",
