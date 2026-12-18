@@ -6,7 +6,11 @@ argument-hint: <the model>
 
 You make the model the creator asked for: $ARGUMENTS
 
-When the creator gives a picture of the model, such as a concept or a photo, and asks for that thing, and their Hugging Face account can run it, make it with `make_model_from_image` instead and leave this skill. The game-builder skill's models reference says which accounts are expected to. When their account cannot, stay here, or offer the other model sources that reference lists. Stay here for a model the picture does not show, or one that needs clips. To polish a model from a picture, such as turning it upright, write a `models/<name>.py` that imports its `public/assets/<name>.glb` with `bpy.ops.import_scene.gltf`, as the Models page's "Polish it in Blender" shows, and run `make_model`.
+When the creator gives a picture of the model, such as a concept or a photo, and asks for that thing, and their Hugging Face account can run it, you may make it with `make_model_from_image` instead. The game-builder skill's models reference says which accounts are expected to.
+
+The picture then leaves this computer, so first tell the creator where it goes: Microsoft's TRELLIS.2 demo on Hugging Face, on their own account through its `HF_TOKEN`, where each run uses one GPU task of the account's daily allowance. Say how many runs you will make, a run again after a failure included, and run no more than they agree to. Offer this skill's route beside it, which builds the model in Blender on this computer. After the tool, look at the picture it returns and at the model in the game, as [See it in the game](#see-it-in-the-game) says. When their account cannot run it, or the creator says no, stay here, or offer the other model sources that reference lists.
+
+Stay here for a model the picture does not show, or one that needs clips. To polish a model from a picture, such as turning it upright, write a `models/<name>.py` that imports its `public/assets/<name>.glb` with `bpy.ops.import_scene.gltf`, as the Models page's "Polish it in Blender" shows, and run `make_model`.
 
 A model made here is two files in the game. `models/<name>.py` is a Python script that builds the model with Blender's `bpy`, and `public/assets/<name>.glb` is the model file. You write the script, and `make_model` runs it in the creator's Blender with no window, exports the file and renders a still. The script is a Blender model's one source, so never write its GLB another way.
 
@@ -28,7 +32,7 @@ When it is done, show the creator the still and the game screenshot, and say wha
 - Blender is Z up. Face the model toward −Y, Blender's Front view, and stand it on the origin, in the middle of its footprint.
 - End the script with the model built. Do not export, and do not call `sys.exit` or `quit_blender`: that ends Blender before `make_model` exports, and the reply says so.
 - A run stops after 5 minutes.
-- Build a model a player walks into, such as a house, hollow, with its door open: the bake then keeps its mesh, so a walker goes in, where a closed one bakes to a solid block. The bake prints the collision it chose for each model, and `models.collision` in `package.json` changes it in one line, as [the Entity page](https://wiki.spawnite.com/engine/entities/entity/#a-placed-models-collider) says.
+- Build a model a player walks into, such as a house, hollow, with its door open: the bake then keeps its mesh, so a walker goes in, where a closed one bakes to a solid block. The bake prints the collision it chose for each model, and `models.collision` in `package.json` changes it in one line, as [the collider shapes page](https://wiki.spawnite.com/engine/physics/colliders/#a-placed-models-collider) says.
 - Write for Blender 5, whose Python differs from most examples online. A new material has its node tree already, so leave `use_nodes` alone. An action keeps its F-curves in layers, so `action.fcurves` fails: [references/rig.md](references/rig.md) says how to reach them.
 
 ## See it in the game
@@ -45,26 +49,28 @@ A map's props play none of a model's clips, so the showroom stands the model in 
 
 ## Watch it in Blender
 
-When the creator asks to watch the model take shape in their open Blender, build it there too, with the `blender` server of the `blender-live` plugin. [Blender](https://wiki.spawnite.com/learn/blender/#watch-a-model-being-built) on the wiki says how the creator sets it up. The server runs your code in the creator's Blender with no guard, so touch nothing of theirs.
+Build in the creator's open Blender only when they ask to watch the model take shape there. Their request to make a model is not that ask. Then build it there too, with the `blender` server of the `blender-live` plugin. [Blender](https://wiki.spawnite.com/learn/blender/#watch-a-model-being-built) on the wiki says how the creator sets it up. The server runs your code in the creator's Blender with no guard, so touch nothing of theirs: while you build, when the creator says no, when a step fails, and when you finish. Delete nothing in their Blender, not even an object or a scene whose name matches one of yours. The model's script makes its own objects and materials in your scene, and removes or changes none it did not make.
 
 1. Check the server. Call its `get_blendfile_summary_path_info` tool, and use that server's tools for every step below. Find the server by that tool rather than by its name: another Blender server can also be named `blender`, and it has an `execute_blender_code` of its own. When no such tool is listed, tell the creator to set up live mode from the wiki page, and build with no window as usual. When the call fails with `Cannot connect to Blender`, ask the creator to open Blender, with the MCP add-on's Auto Start ticked.
-2. Keep the creator's file. The same call returns `filepath` and `is_dirty`. When `is_dirty` is true, ask the creator whether to save first, and build nothing until they answer. On yes, run `bpy.ops.wm.save_mainfile()` with the server's `execute_blender_code`; Blender keeps the previous save as `<file>.blend1`. A file with no `filepath` has never been saved, so ask the creator to save it from Blender's File menu.
-3. Build in a scene of your own. After each `make_model` that succeeds, run the script with the server's `execute_blender_code`, giving the script's absolute path:
+2. Keep the creator's work. The same call returns `filepath` and `is_dirty`. When `is_dirty` is true, the creator has unsaved work: ask them to save it from Blender's File menu, and build nothing until they answer. Then call the tool again and build only once `is_dirty` is false, or once the creator says to go on without saving. A file with no `filepath` has never been saved, so ask the creator to save it from Blender's File menu the same way.
+3. Build in a new scene of your own each time. After each `make_model` that succeeds, run the script with the server's `execute_blender_code`, giving the script's absolute path:
 
     ```python
     import bpy
 
-    name = "<name> (model-builder)"
-    scene = bpy.data.scenes.get(name) or bpy.data.scenes.new(name)
-    for obj in list(scene.objects):
-        bpy.data.objects.remove(obj)
+    base = "<name> (model-builder)"
+    name, number = base, 1
+    while name in bpy.data.scenes:
+        number += 1
+        name = f"{base} {number}"
+    scene = bpy.data.scenes.new(name)
     window = bpy.context.window_manager.windows[0]
     window.scene = scene
     with bpy.context.temp_override(window=window, scene=scene, view_layer=scene.view_layers[0]):
         exec(open("<absolute path of models/<name>.py>").read(), {})
-    result = {"objects": sorted(obj.name for obj in scene.objects)}
+    result = {"scene": scene.name, "objects": sorted(obj.name for obj in scene.objects)}
     ```
 
-    This clears only the scene it made, and shows that scene in the creator's window. The override gives the script that window, without which operators such as `bpy.ops.object.mode_set` fail with `Context missing active object`. Clear nothing else in their Blender.
+    This makes a scene under a name no scene holds yet, and shows it in the creator's window. It removes nothing, so a scene of theirs that shares the name stays as it is. The override gives the script that window, without which operators such as `bpy.ops.object.mode_set` fail with `Context missing active object`. When the script fails, tell the creator, and leave the new scene as it is: delete nothing to clean up.
 
-The game's file still comes from `make_model`, and the loop still checks its still and the game. When the model is done, tell the creator the scene's name, and that the scene menu at the top of Blender's window switches back to their own.
+The game's file still comes from `make_model`, and the loop still checks its still and the game. When the model is done, tell the creator the name of each scene you made, that the scene menu at the top of Blender's window switches back to their own, and that the scenes are theirs to keep or delete.
