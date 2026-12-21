@@ -7,7 +7,7 @@ The marketplace holds two plugins:
 - **`spawnite`**, Spawnite Studio: the Spawnite MCP server, the skills that build a game, its models and its sprites, the `/spawnite:new-game` command, and the hooks that hand your agent what you send from a game's devtools.
 - **`blender-live`**, Spawnite Blender Live: runs Blender Lab's MCP server, so the model-builder skill can build a model in your open Blender while you watch.
 
-Each release of the `@spawnite` packages writes this repository again. This copy is release 0.2.0, and its MCP server is pinned to it: the plugin runs `@spawnite/mcp@0.2.0` from npm, so its skills name the tools that server has.
+Each release of the `@spawnite` packages writes this repository again. This copy is release 0.2.1, and its MCP server is pinned to it: the plugin runs `@spawnite/mcp@0.2.1` from npm, so its skills name the tools that server has.
 
 ## Install
 
