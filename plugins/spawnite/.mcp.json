@@ -2,6 +2,6 @@
     "spawnite": {
         "type": "stdio",
         "command": "npx",
-        "args": ["-y", "@spawnite/mcp@0.2.3"]
+        "args": ["-y", "@spawnite/mcp@0.2.4"]
     }
 }
